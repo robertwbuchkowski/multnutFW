@@ -1,4 +1,4 @@
-#' A function to reduce growth by increasing respiration.
+#' A function to reduce growth by reducing assimilation.
 #'
 #' @param usin The input community.
 #' @param output_limitation Should the nutrient limitation included in the output as a second object?
@@ -16,13 +16,18 @@ correct_assimilation = function(usin, output_limitation = FALSE,cannibalism_redu
   # Produce a vector to print/output the nutrient limitation of each organism:
   nutlim <- rep(NA, dim(usin$imat)[1])
 
+  # Save original imat:
+  imat_orig <- usin$imat
+
   for(redrate in rev(seq(0.1, 1, 0.01))){
 
     if(redrate == 0.99 & !cannibalism_reduction) stop("Correction was unsuccessful. This is likely because cannibalism is too large in one of the populations, thus making increased carbon loss impossible to maintain. You can allow the function to reduce cannibalism to find a solution in the options.")
 
     if(redrate == 0.99) warning("No solution found with current community. Rates of cannibalism are being reduced to make the system solvable.")
 
-    # Modify cannibalism if needed to reach a soltuion
+    # Load the starting point before modifcation
+    usin$imat <- imat_orig
+    # Modify cannibalism if needed to reach a solution
     diag(usin$imat) = diag(usin$imat)*redrate
 
     usin$imat = sweep(usin$imat, 1, rowSums(usin$imat), FUN = "/")
@@ -108,9 +113,17 @@ correct_assimilation = function(usin, output_limitation = FALSE,cannibalism_redu
 
   if(!all((solution > 0) | (abs(solution) < sqrt(.Machine$double.eps)))) stop("Solution not found. Reducing cannibalism to zero was not enough to solve the system.")
 
-  # Confirm that this solution is unique by showing Ax = 0 produces x = 0
-  if(any(solve(temp_mat,rep(0, Nnodes + length(species))) != 0)){
-    warning("Solution to the web is not unique!")
+  # Confirm that this solution robust
+  rc <- rcond(temp_mat)
+
+  if (rc < .Machine$double.eps) {
+    stop("The food web matrix is singular, so consumption rates are not uniquely ",
+         "determined. Check for nodes that are not connected to a basal resource ",
+         "or have zero production efficiency (p).")
+  }
+  if (rc < 1e-8) {
+    warning("The food web matrix is nearly singular (rcond = ", signif(rc, 3),
+            "). Consumption rates may be very sensitive to small parameter changes.")
   }
 
   nutlim[is.na(nutlim)] = "Carbon"
@@ -144,7 +157,7 @@ correct_assimilation = function(usin, output_limitation = FALSE,cannibalism_redu
     limitation = data.frame(ID = colnames(usin$imat),
                             `Limiting_nutrient` = nutlim)
 
-    return(list(usin,limitation, redrate))
+    return(list(usin,limitation, redrate = diag(usin$imat) / diag(imat_orig)))
   }else{
     if(output_limitation){
       limitation = data.frame(ID = colnames(usin$imat),

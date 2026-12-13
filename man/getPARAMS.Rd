@@ -12,8 +12,6 @@ getPARAMS(
   densitydependence = NA,
   functionalresponse = NA,
   externalinputs = NA,
-  inorganicinputs = NA,
-  inorganicloss = NA,
   forcepositive = FALSE,
   zerosmallchange = NA,
   tracer = NA
@@ -34,10 +32,6 @@ getPARAMS(
 
 \item{externalinputs}{A matrix of parameters with the rows being the nodes in the food web and the columns being the chemical elements. NA means not inputs except the detritus input necessary to meet food web demand.}
 
-\item{inorganicinputs}{A vector of inputs for the inorganic nutrients. If it is NA, then the inorganic pools are not tracked by the parameter set and the simulation will track net changes in inorganic nutrients by setting inputs and outputs to NA.}
-
-\item{inorganicloss}{A vector of loss rates for the inorganic nutrients. If it is NA, then the inorganic pools are not tracked by the parameter set and the simulation will track net changes in inorganic nutrients by setting inputs and outputs to NA.}
-
 \item{forcepositive}{A TRUE/FALSE parameter that determine if the system of equations zeros any negative pools at each time step. This can be helpful for simulations of complex systems.}
 
 \item{zerosmallchange}{If NA there is no effect. If a value is given, any absolute change less than this is set ot zero. Useful for avoiding drift.}
@@ -57,11 +51,6 @@ For external inputs, Non-zero inputs should match the stoichiometry of non-detri
 \examples{
 # Basic call.
 ei = rbind(matrix(0, nrow = 4, ncol = 4), c(150.0,7.5,2.4,2.7), c(15.000,0.450,0.150,0.135))
-ii = c(0,10,0.5,0.01)
-il = c(0,0.1, 0.1, 0.1)
-getPARAMS(intro_comm, externalinputs = ei, inorganicinputs = ii, inorganicloss = il)
+getPARAMS(intro_comm, externalinputs = ei)
 # Can also exclude external inputs and have the function calculate the minimum amount necessary.
-# You can also exclude inorganic inputs and outputs and
-# have the resulting simulation just track changes.
-getPARAMS(intro_comm, externalinputs = NA, inorganicinputs = NA, inorganicloss = NA)
 }

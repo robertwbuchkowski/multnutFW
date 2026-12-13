@@ -46,14 +46,16 @@ correct_diet <- function(usin,dietlimits = c(NA), biomass_weight_preference = FA
 
   for(sp in species){
 
+    # Get comana output
+    comana_output = comana(usin)
 
     # Separate the imat and prop:
     imat = usin$imat # row values of imat sets predator feeding preferences!
     prop = usin$prop$general # properties of each trophic species
-    mineralization = comana(usin)$mineralization
-    consumption = comana(usin)$consumption
+    mineralization = comana_output$mineralization
+    consumption = comana_output$consumption
     Nnodes = dim(imat)[1] # Number of nodes in the food web
-    AIJ = comana(usin)$AIJ
+    AIJ = comana_output$AIJ
 
     while(TRUE){
       food = imat[sp,] > 0 # Get the list of food items

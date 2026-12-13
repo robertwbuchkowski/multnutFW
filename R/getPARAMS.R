@@ -7,8 +7,6 @@
 #' @param densitydependence Which nodes have density dependence? NA default means none of them do. Should be a vector of 0 (no DD) and 1 (DD) for each node.
 #' @param functionalresponse The type of functional response to be used in the model simulation. Either NA to signify a Type I functional response or a matrix of values of the handling time to use a Type II functional response.
 #' @param externalinputs A matrix of parameters with the rows being the nodes in the food web and the columns being the chemical elements. NA means not inputs except the detritus input necessary to meet food web demand.
-#' @param inorganicinputs A vector of inputs for the inorganic nutrients. If it is NA, then the inorganic pools are not tracked by the parameter set and the simulation will track net changes in inorganic nutrients by setting inputs and outputs to NA.
-#' @param inorganicloss A vector of loss rates for the inorganic nutrients. If it is NA, then the inorganic pools are not tracked by the parameter set and the simulation will track net changes in inorganic nutrients by setting inputs and outputs to NA.
 #' @param forcepositive A TRUE/FALSE parameter that determine if the system of equations zeros any negative pools at each time step. This can be helpful for simulations of complex systems.
 #' @param zerosmallchange If NA there is no effect. If a value is given, any absolute change less than this is set ot zero. Useful for avoiding drift.
 #' @param tracer Should a tracer for carbon be included in the model? If default NA, then there is no tracer. Otherwise, a data frame that has the number of rows to match the number of nodes in the food web and two columns. The first column contains the input proportions of carbon, while the second contains the biomass proportions of carbon.
@@ -19,13 +17,8 @@
 #' @examples
 #' # Basic call.
 #' ei = rbind(matrix(0, nrow = 4, ncol = 4), c(150.0,7.5,2.4,2.7), c(15.000,0.450,0.150,0.135))
-#' ii = c(0,10,0.5,0.01)
-#' il = c(0,0.1, 0.1, 0.1)
-#' getPARAMS(intro_comm, externalinputs = ei, inorganicinputs = ii, inorganicloss = il)
+#' getPARAMS(intro_comm, externalinputs = ei)
 #' # Can also exclude external inputs and have the function calculate the minimum amount necessary.
-#' # You can also exclude inorganic inputs and outputs and
-#' # have the resulting simulation just track changes.
-#' getPARAMS(intro_comm, externalinputs = NA, inorganicinputs = NA, inorganicloss = NA)
 #' @export
 #'
 getPARAMS <- function(usin,
@@ -35,8 +28,6 @@ getPARAMS <- function(usin,
                       densitydependence = NA,
                       functionalresponse = NA,
                       externalinputs = NA,
-                      inorganicinputs = NA,
-                      inorganicloss = NA,
                       forcepositive = FALSE,
                       zerosmallchange = NA,
                       tracer = NA){
@@ -115,44 +106,23 @@ getPARAMS <- function(usin,
   # Immobilization parameters:
   canIMMmat = sapply(usin$prop$general, FUN = function(X){X$canIMM})
 
-  # Get E parameters:
-  biomass_exrete = do.call("cbind",comana(usin)$mineralization)
+  # Save equilibrium fluxes:
+  comana_output = comana(usin)
 
-  biomass_exrete = biomass_exrete - (1-pmat)*sapply(Map(function(x,y) x*y, comana(usin)$fmat, usin$prop$assimilation), rowSums) # Remove the production efficiency mineralization to avoid double counting.
+  # Get E parameters:
+  biomass_exrete = do.call("cbind",comana_output$mineralization)
+
+  biomass_exrete = biomass_exrete - (1-pmat)*sapply(Map(function(x,y) x*y, comana_output$fmat, usin$prop$assimilation), rowSums) # Remove the production efficiency mineralization to avoid double counting.
 
   # Confirm net change:
   if(sum(detplant$FecalRecycling ) > 1) stop("FecalRecycling must sum to 1")
 
-  if(sum(detplant$NecomassRecycling ) > 1) stop("NecromassRecycling must sum to 1")
-
-
-
-  if(any(is.na(c(inorganicinputs,inorganicloss)))){
-    inorganicinputs = rep(NA, Nelements)
-    inorganicloss = rep(NA, Nelements)
-  }else{
-    # Create inorganic state variables:
-    inorganic_eqm = (inorganicinputs + # Input rates
-                       colSums(biomass_exrete))/ # A vector of mineralization rates
-      inorganicloss # Loss rates.
-
-    # Reset inorganic carbon to zero if needed:
-    inorganic_eqm[is.infinite(inorganic_eqm)] = 0
-
-    names(inorganic_eqm) = paste0("Inorganic_", names(assimilation))
-
-    if(any(inorganic_eqm < 0)) stop("Inorganic pool is less than zero. You need to increase input rates to match food web demand or decrease demand in the food web.")
-
-    # Paste inorganic state variables:
-    eqm_biomass = c(eqm_biomass, inorganic_eqm)
-  }
-
-
+  if(sum(detplant$NecromassRecycling ) > 1) stop("NecromassRecycling must sum to 1")
 
   # Gains from consumption:
-  net = pmat*sapply(Map(function(x,y) x*y, comana(usin)$fmat, usin$prop$assimilation), rowSums) -
+  net = pmat*sapply(Map(function(x,y) x*y, comana_output$fmat, usin$prop$assimilation), rowSums) -
     # Losses from predation:
-    sapply(comana(usin)$fmat, colSums) -
+    sapply(comana_output$fmat, colSums) -
     # Natural death:
     matrix(usin$prop$general$Carbon$d*usin$prop$general$Carbon$B, nrow = nrow(Qmat), ncol = ncol(Qmat))*sweep(Qmat, 1, Qmat[, 1], "/") -
     # Excretion:
@@ -161,7 +131,7 @@ getPARAMS <- function(usin,
 
     matrix(detplant$FecalRecycling, nrow = nrow(Qmat), ncol = ncol(Qmat))* # A matrix to allocate the detritus recycling appropriately
     matrix(
-      colSums(sapply(Map(function(x,y) x*y, comana(usin)$fmat, lapply(usin$prop$assimilation, function(X) 1 - X)), rowSums)), # A vector of unassimilated material (i.e., faeces)
+      colSums(sapply(Map(function(x,y) x*y, comana_output$fmat, lapply(usin$prop$assimilation, function(X) 1 - X)), rowSums)), # A vector of unassimilated material (i.e., faeces)
       nrow = nrow(Qmat), ncol = ncol(Qmat),byrow = T) +
 
     matrix(detplant$NecromassRecycling, nrow = nrow(Qmat), ncol = ncol(Qmat))* # A matrix to allocate the detritus recycling appropriately
@@ -225,7 +195,7 @@ getPARAMS <- function(usin,
 
   rownames(nodeloss) = rownames(externalinputs) = usin$prop$general$Carbon$ID
 
-  colnames(externalinputs) = colnames(nodeloss) = names(inorganicinputs) = names(inorganicloss) = colnames(Qmat)
+  colnames(externalinputs) = colnames(nodeloss) = colnames(Qmat)
 
   if(!any(is.na(tracer))){
 
@@ -261,8 +231,6 @@ getPARAMS <- function(usin,
                      ECarbon = ECarbon,
                      externalinputs = externalinputs,
                      nodeloss = nodeloss,
-                     inorganicinputs = inorganicinputs,
-                     inorganicloss = inorganicloss,
                      forcepositive = ifelse(forcepositive, 1,0),
                      zerosmallchange = zerosmallchange,
                      tracer = tracer,

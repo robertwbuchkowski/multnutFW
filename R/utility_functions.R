@@ -136,8 +136,8 @@ TLsort <- function(usin){
         imat = imat[new_order,new_order]
         stuckinloop = stuckinloop + 1
         if(stuckinloop > 100){
-          break
           warning("Fine level sorting not converging, returning early. Likely caused by extensive mutual feeding.")
+          break
         }
       }else{
         rid = rid + 1
@@ -221,16 +221,6 @@ Cijfcn <- function(usin, h = NA){ # Function only requires the community inputs
 
   if(any(cij < 0)) stop("Handling time is too long for given equilibrium values and consumption rates.")
   return(cij) # Return the consumption rates (gC^-1 time^-1)
-}
-
-#' A function to rescale a vector.
-#'
-#' @param invec The vector to re-scale.
-#' @param a The lower limit of the new scale.
-#' @param b The upper limit of the new scale.
-#' @return The scaled vector.
-RESCALE <- function(invec, a = 0, b = 1){
-  (b-a)*(invec - min(invec))/(max(invec)-min(invec)) + a
 }
 
 #' Remove nodes from community.
@@ -351,7 +341,7 @@ renamenode <- function(usin, oldname,newname){
 checkeqm <- function(usin, eqmtolerance = 1.5e-8){
 
   # Use the functionality in the getPARAMS function:
-  !any(unname(foodwebode(t = 1, y = getPARAMS(usin)$yeqm, pars = getPARAMS(usin)$parameters)[[1]]) > eqmtolerance)
+  !any(abs(unname(foodwebode(t = 1, y = getPARAMS(usin)$yeqm, pars = getPARAMS(usin)$parameters)[[1]])) > eqmtolerance)
 
 }
 

@@ -9,12 +9,21 @@ build_foodweb <- function(feeding,
                           properties){
 
   # Check that feeding has the right columns and values:
-  if(!all(colnames(feeding) %in% c("Predator", "Prey", "Preference",paste0("a",unique(properties$Element))))) stop("feeding needs to have the columns: Predator, Prey, and Preference. Also, all elements need to have assimilation efficiencies for each trophic interaction. Add the colnumes as aElement for each Element in the properties data frame.")
+  required_cols <- c("Predator", "Prey", "Preference",
+                     paste0("a", unique(properties$Element)))
+  missing_cols <- setdiff(required_cols, colnames(feeding))
+
+  if (length(missing_cols) > 0) {
+    stop("`feeding` is missing required column(s): ",
+         paste(missing_cols, collapse = ", "),
+         ". It needs Predator, Prey, Preference, and an assimilation-efficiency ",
+         "column named 'a' + element (e.g. aCarbon) for every element in `properties`.")
+  }
 
   # Check that all of the feeding columns are the right type:
-  if(!inherits(feeding$Preference, "numeric")) stop("feeding Preference needs to be numeric")
-  if(!inherits(feeding$Predator, "character")) stop("feeding Preference needs to be a character")
-  if(!inherits(feeding$Prey, "character")) stop("feeding Preference needs to be a character")
+  if(!is.numeric(feeding$Preference)) stop("feeding Preference needs to be numeric")
+  if(!is.character(feeding$Predator)) stop("feeding Preference needs to be a character")
+  if(!is.character(feeding$Prey)) stop("feeding Preference needs to be a character")
 
   # Check that there are na missing values:
   if(any(is.na(feeding$Preference))) stop("No feeding preference values can be NA")
@@ -25,10 +34,20 @@ build_foodweb <- function(feeding,
   if(any(is.na(properties$Value))) stop("No values in the properties data frame can be NA")
 
   # Check that all of the properties are present:
-  if(!all(c("d","B", "Q", "FecalRecycling", "NecromassRecycling", "isDetritus", "isPlant", "canIMM") %in% unique(properties$Parameter))) stop("The properties data frame must contain all of the following columns: ID, d,p,B, CN, DetritusRecycling, isDetritus, isPlant, and canIMM.")
+  if(!all(c("d","B", "Q", "FecalRecycling", "NecromassRecycling", "isDetritus", "isPlant", "canIMM") %in% unique(properties$Parameter))) stop("The properties data frame must contain all of the following columns: d, B, Q, FecalRecycling, NecromassRecycling, isDetritus, isPlant, and canIMM.")
 
   # Check that all of the feeding relationships are listed in the properties data frame:
   if(!(all(unique(c(feeding$Predator, feeding$Prey)) %in% properties$ID))) stop("Node names listed in 'feeding' are not present in the properties data frame as listed in the ID column. All nodes in the feeding matrix must have properties.")
+
+  # Check that each feeding relationship is unique
+  link_key <- paste(feeding$Predator, feeding$Prey, sep = " -> ")
+  dup_links <- unique(link_key[duplicated(link_key)])
+
+  if (length(dup_links) > 0) {
+    stop("`feeding` lists these Predator-Prey links more than once: ",
+         paste(dup_links, collapse = ", "),
+         ". Each link must appear exactly once. Combine or remove the duplicate rows.")
+  }
 
   # Create the feeding matrix using the data from properties as a guide:
 
@@ -132,6 +151,9 @@ build_foodweb <- function(feeding,
 
   # Create the assimilation efficiency matricies using the data from properties as a guide:
 
+  ids <- rownames(feedingmatrix)
+  n   <- length(ids)
+
   aelist = vector(mode = "list", length = length(element_list))
 
   aemat = matrix(0,
@@ -140,11 +162,11 @@ build_foodweb <- function(feeding,
 
   #Run through the feeding list and add in the non-zero feeding links identified there.
 
-  for(jj in 1:length(element_list)){
-    for(i in 1:dim(feeding)[1]){
-      aemat[feeding$Predator[i],feeding$Prey[i]] = feeding[i, paste0("a", element_list[jj])]
-    }
-    aelist[[jj]] = aemat
+  idx <- cbind(feeding$Predator, feeding$Prey)
+  for (jj in seq_along(element_list)) {
+    aemat <- matrix(0, nrow = n, ncol = n, dimnames = list(ids, ids))
+    aemat[idx] <- feeding[[paste0("a", element_list[jj])]]
+    aelist[[jj]] <- aemat
   }
 
   names(aelist) = element_list

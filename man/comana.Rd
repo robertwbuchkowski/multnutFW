@@ -5,6 +5,8 @@
 \title{A function to calculate carbon and nitrogen fluxes in the food web.}
 \usage{
 comana(usin, biomass_weight_preference = FALSE)
+
+comana(usin, biomass_weight_preference = FALSE)
 }
 \arguments{
 \item{usin}{The community that you are analyzing: contains a matrix of interactions and a data frame of properties in a list.}
@@ -13,10 +15,15 @@ comana(usin, biomass_weight_preference = FALSE)
 }
 \value{
 A list of consumption rates, carbon mineralization, nitrogen mineralization, carbon and nitrogen consumption rates, and the modified community if zeros where removed or sorting occurred.
+
+A list of consumption rates, carbon mineralization, nitrogen mineralization, carbon and nitrogen consumption rates, and the modified community if zeros where removed or sorting occurred.
 }
 \description{
 A function to calculate carbon and nitrogen fluxes in the food web.
+
+A function to calculate carbon and nitrogen fluxes in the food web.
 }
 \examples{
+comana(intro_comm)
 comana(intro_comm)
 }

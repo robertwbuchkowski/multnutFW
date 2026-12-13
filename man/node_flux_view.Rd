@@ -2,7 +2,7 @@
 % Please edit documentation in R/node_flux_view.R
 \name{node_flux_view}
 \alias{node_flux_view}
-\title{A function to convert between respiration by biomass carbon (E) and consumption (p).}
+\title{A function to view the flux in and out of node(s).}
 \usage{
 node_flux_view(usin, node = NULL, Element = NULL, mfrow_plot = c(1, 1))
 }
@@ -19,7 +19,7 @@ node_flux_view(usin, node = NULL, Element = NULL, mfrow_plot = c(1, 1))
 The community where E is now zero and p is not 1.
 }
 \description{
-A function to convert between respiration by biomass carbon (E) and consumption (p).
+A function to view the flux in and out of node(s).
 }
 \examples{
 node_flux_view(intro_comm, node = "Pred", Element = "Carbon")

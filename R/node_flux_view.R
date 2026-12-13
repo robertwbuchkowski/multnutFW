@@ -1,4 +1,4 @@
-#' A function to convert between respiration by biomass carbon (E) and consumption (p).
+#' A function to view the flux in and out of node(s).
 #'
 #' @param  usin The community that you are analyzing: contains a matrix of interactions and a data frame of properties in a list.
 #' @param node The node in the community whose fluxes you want to view. NULL is the default and means all of them. You can also include a vector of the ones that you want.
@@ -52,8 +52,9 @@ node_flux_view <- function(usin, node = NULL, Element= NULL, mfrow_plot = c(1,1)
     warning("Some of the higher trophic levels are not balancing. See net change matrix above to diagnose the issue.")
   }
 
-  graphics::par(mar = c(1, 1, 1, 1)) # Reduce margins
-  graphics::par(mfrow = mfrow_plot) # set the plot numbers per panel
+  # Set plotting parameters, restoring the user's settings when the function exits
+  op <- graphics::par(mar = c(1, 1, 1, 1), mfrow = mfrow_plot)
+  on.exit(graphics::par(op), add = TRUE)
 
   for(i in 1:length(Element)){
     for(j in 1:length(node)){

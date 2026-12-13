@@ -2,7 +2,7 @@
 % Please edit documentation in R/biomass_weight_preferences.R
 \name{biomass_weight_preferences}
 \alias{biomass_weight_preferences}
-\title{A function to calculate carbon and nitrogen fluxes in the food web.}
+\title{A function to weight feeding preferences by biomass.}
 \usage{
 biomass_weight_preferences(usin)
 }
@@ -13,7 +13,7 @@ biomass_weight_preferences(usin)
 The community that you are analyzing with the biomass weighted preferences includes in the interaction matrix instead of the raw unweighted preferences.
 }
 \description{
-A function to calculate carbon and nitrogen fluxes in the food web.
+A function to weight feeding preferences by biomass.
 }
 \examples{
 biomass_weight_preferences(intro_comm)

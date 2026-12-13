@@ -1,4 +1,4 @@
-#' A function to calculate carbon and nitrogen fluxes in the food web.
+#' A function to weight feeding preferences by biomass.
 #'
 #' @param  usin The community that you are analyzing: contains a matrix of interactions and a data frame of properties in a list.
 #' @return The community that you are analyzing with the biomass weighted preferences includes in the interaction matrix instead of the raw unweighted preferences.

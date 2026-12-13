@@ -21,8 +21,8 @@ fw_old_format <- function(usin){
 fw_convert <- function(usin){
 
   # Determine the format of the input community.
-  inputold <- class(usin$prop) == "data.frame" &
-    length(names(usin$prop) != 2)
+  inputold <- is.data.frame(usin$prop) &
+    length(names(usin$prop)) != 2
 
   if(inputold){
 

@@ -32,11 +32,10 @@ foodwebode <- function(t,y,pars){
   ymat = biomass*Qmat
 
   # Check to make sure the ymat is right:
-  if(!all.equal(
+  if (!isTRUE(all.equal(
     matrix(unname(ymat[det_idx,-1]), nrow = sum(det_idx)),
     unname(matrix(Det_stocks, nrow = sum(det_idx)))
-  )
-  ) stop("Error converting detritus nutrients.")
+  ))) stop("Error converting detritus nutrients.")
 
   # Calculate the consumption rates:
   predC = matrix(ymat[,1], nrow = nrow(pars$cij), ncol = ncol(pars$cij))

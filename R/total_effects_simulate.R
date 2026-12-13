@@ -84,7 +84,7 @@ total_effect_simulate <- function(PARMSET,
     # Extract direct effects for each element:
     output_direct_prep <- outputsave[,grepl(paste0("^", pert_name), colnames(outputsave))]
     colnames(output_direct_prep) = sub("^[^_]+_", "", colnames(output_direct_prep))
-    output_direct[[idd]] = as.data.frame(time = 1:SIM_TIME, output_direct_prep)
+    output_direct[[idd]] = data.frame(time = 1:SIM_TIME, output_direct_prep)
 
     # Save equilibrium direct contribution for the perturbed node
     output_baseline[[idd]] <- baseline[grepl(paste0("^", pert_name), names(baseline))]

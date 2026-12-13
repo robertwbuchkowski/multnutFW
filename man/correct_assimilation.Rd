@@ -2,7 +2,7 @@
 % Please edit documentation in R/correct_assimilation.R
 \name{correct_assimilation}
 \alias{correct_assimilation}
-\title{A function to reduce growth by increasing respiration.}
+\title{A function to reduce growth by reducing assimilation.}
 \usage{
 correct_assimilation(
   usin,
@@ -24,5 +24,5 @@ correct_assimilation(
 The modified community with a lower carbon assimilation efficiency when necessary.
 }
 \description{
-A function to reduce growth by increasing respiration.
+A function to reduce growth by reducing assimilation.
 }
