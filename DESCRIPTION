@@ -5,7 +5,7 @@ Version: 0.1.0
 Author: c(person("Robert","Buchkowski", email = "robert.buchkowski@gmail.com",role = c("aut", "cre", "cph")),person("Zoë", "Lindo",role = c("aut")),person("Carlos", "Barreto",role = c("aut")))
 Maintainer: Robert Buchkowski <robert.buchkowski@gmail.com>
 Description: Analyzing food webs tracking any number of essential chemical elements at equilibrium.
-License: GPL-3
+License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Imports:
@@ -14,7 +14,6 @@ Imports:
   stats (>= 4.4.0),
   stringr (>= 1.5.1),
   diagram (>= 1.6.5),
-  rootSolve (>= 1.8.2.4),
   deSolve (>= 1.40)
 Depends: 
     R (>= 3.5)
