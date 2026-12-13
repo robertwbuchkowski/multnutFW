@@ -35,8 +35,8 @@ foodwebode <- function(t,y,pars){
   if(!all.equal(
     matrix(unname(ymat[det_idx,-1]), nrow = sum(det_idx)),
     unname(matrix(Det_stocks, nrow = sum(det_idx)))
-    )
-    ) stop("Error converting detritus nutrients.")
+  )
+  ) stop("Error converting detritus nutrients.")
 
   # Calculate the consumption rates:
   predC = matrix(ymat[,1], nrow = nrow(pars$cij), ncol = ncol(pars$cij))
@@ -147,7 +147,7 @@ foodwebode <- function(t,y,pars){
   if(any(valid_rows)){
     if (max(abs((netwithmineralization[,1]*Qmat - netwithmineralization)[valid_rows,]),
             na.rm = TRUE)
-     > sqrt(eps)) {
+        > sqrt(eps)) {
       warning("Error in stoichiometry")
     }
   }
@@ -228,5 +228,5 @@ foodwebode <- function(t,y,pars){
     if(!is.na(pars$zerosmallchange)) dy[abs(dy) < pars$zerosmallchange] <- 0
     names(dy) = names(y)
     return(list(dy, direct_effect =  output_direct_effects_v))
-    }
   }
+}

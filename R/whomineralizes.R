@@ -36,9 +36,9 @@ whomineralizes <- function(usin,
 
 
   output_direct = cbind(data.frame(ID = colnames(usin$imat),
-                      consump = res1$consumption,
-                      basal_C_consump = rowSums(res1$fmat$Carbon[,TLcheddar(usin$imat) == 1, drop = FALSE])),
-                 mindf)
+                                   consump = res1$consumption,
+                                   basal_C_consump = rowSums(res1$fmat$Carbon[,TLcheddar(usin$imat) == 1, drop = FALSE])),
+                        mindf)
 
   rownames(output_direct) = NULL
 
