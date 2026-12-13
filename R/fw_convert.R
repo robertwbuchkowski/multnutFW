@@ -87,7 +87,41 @@ fw_convert <- function(usin){
 
   }else{
 
-    stop("This feature has not been developed yet.")
+    warning("Conversion assumes that feeding preferences have NOT been biomass weighted.")
+
+    if(!all(names(usin$prop$general) %in% c("Carbon", "Nitrogen"))){
+      warning("Dropping all elements except Carbon and Nitrogen from the model to convert to old format.")
+    }
+
+    # Switch to p model for conversion:
+    usin = E_to_p(usin)
+
+    nprop = usin$prop$general$Carbon[,c("ID","p","d", "B", "isDetritus", "isPlant")]
+
+    #Combine for DetritusRecycling
+    nprop[,"DetritusRecycling"] = rowMeans(usin$prop$general$Carbon[,c("FecalRecycling","NecromassRecycling")])
+
+    # canIMM is for Nitrogen in the old format
+    nprop[,"canIMM"] = usin$prop$general$Nitrogen[,"canIMM"]
+
+    # Calculate CN ratio
+    nprop[,"CN"] = usin$prop$general$Carbon[,"Q"]/usin$prop$general$Nitrogen[,"Q"]
+
+    # Calculate assimilation efficiency
+    warning("Assimilaiton efficiency is calculated as the weighted average of the feeding calculated for the flux.")
+
+    newflux = comana(usin, biomass_weight_preference = TRUE)$fmat$Carbon
+
+    nprop[,"a"] = sum(usin$prop$assimilation$Carbon*newflux)/rowSums(newflux)
+
+    nprop[,"a"] = ifelse(is.finite(nprop[,"a"]), nprop[,"a"], 1)
+
+    #Compile in the right order
+
+    nprop = nprop[,c("ID", "B", "CN", "d", "a", "p", "isDetritus", "DetritusRecycling", "isPlant", "canIMM")]
+
+    usinnew = list(imat = usin$imat,
+                   prop = nprop)
 
   }
 
