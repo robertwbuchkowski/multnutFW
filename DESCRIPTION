@@ -2,10 +2,17 @@ Package: multnutFW
 Type: Package
 Title: Multiple Nutrient Food Web Analysis
 Version: 0.1.0
-Author: c(person("Robert","Buchkowski", email = "robert.buchkowski@gmail.com",role = c("aut", "cre", "cph")),person("Zoë", "Lindo",role = c("aut")),person("Carlos", "Barreto",role = c("aut")))
+Authors@R: c(
+    person("Robert", "Buchkowski", email = "robert.buchkowski@gmail.com",
+           role = c("aut", "cre", "cph")),
+    person("Zoë", "Lindo", role = "aut"),
+    person("Carlos", "Barreto", role = "aut")
+    )
 Maintainer: Robert Buchkowski <robert.buchkowski@gmail.com>
 Description: Analyzing food webs tracking any number of essential chemical elements at equilibrium.
 License: MIT + file LICENSE
+URL: https://github.com/robertwbuchkowski/multnutFW
+BugReports: https://github.com/robertwbuchkowski/multnutFW/issues
 Encoding: UTF-8
 LazyData: true
 Imports:

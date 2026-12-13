@@ -22,8 +22,8 @@ build_foodweb <- function(feeding,
 
   # Check that all of the feeding columns are the right type:
   if(!is.numeric(feeding$Preference)) stop("feeding Preference needs to be numeric")
-  if(!is.character(feeding$Predator)) stop("feeding Preference needs to be a character")
-  if(!is.character(feeding$Prey)) stop("feeding Preference needs to be a character")
+  if(!is.character(feeding$Predator)) stop("feeding Predator needs to be a character")
+  if(!is.character(feeding$Prey)) stop("feeding Prey needs to be a character")
 
   # Check that there are na missing values:
   if(any(is.na(feeding$Preference))) stop("No feeding preference values can be NA")
@@ -176,6 +176,16 @@ build_foodweb <- function(feeding,
   # Build the community
   community <- list(imat = feedingmatrix,
                    prop = properties)
+
+  # Confirm total recycling sums to 1
+  if (abs(sum(community$prop$general$Carbon$FecalRecycling) - 1) > 1e-8) {
+    stop("FecalRecycling must sum to 1 across nodes (currently ",
+         signif(sum(community$prop$general$Carbon$FecalRecycling), 4), ").")
+  }
+  if (abs(sum(community$prop$general$Carbon$NecromassRecycling) - 1) > 1e-8) {
+    stop("NecromassRecycling must sum to 1 across nodes (currently ",
+         signif(sum(community$prop$general$Carbon$NecromassRecycling), 4), ").")
+  }
 
   return(community)
 

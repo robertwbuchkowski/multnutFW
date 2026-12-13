@@ -232,6 +232,11 @@ Cijfcn <- function(usin, h = NA){ # Function only requires the community inputs
 #' removenodes(intro_comm, c("Pred"))
 #' @export
 removenodes <- function(usin, toremove){
+
+  if(!all(toremove %in% usin$prop$general$Carbon$ID)){
+    stop("All nodes must be in the community. These nodes are not: ",paste(toremove[!(toremove %in% usin$prop$general$Carbon$ID)], collapse = ", "))
+  }
+
   whichtorm = !(usin$prop$general$Carbon$ID %in% toremove)
 
   usin$imat = usin$imat[whichtorm,whichtorm]
@@ -310,6 +315,9 @@ removenodes_sim <- function(paramset, toremove){
 #' renamenode(intro_comm, oldname = "Pred", newname = "NewPredator")
 #' @export
 renamenode <- function(usin, oldname,newname){
+
+  if(newname %in% usin$prop$general$Carbon$ID) stop("Cannot use a new name already present in the community.")
+
   whichtorm = usin$prop$general$Carbon$ID %in% oldname
 
   colnames(usin$imat)[whichtorm] = rownames(usin$imat)[whichtorm] = newname

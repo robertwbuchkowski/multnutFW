@@ -75,25 +75,6 @@ getPARAMS <- function(usin,
     hmat = functionalresponse
   }
 
-  # Get the vector of equilibrium biomass:
-  eqm_biomass = usin$prop$general$Carbon$B
-
-  # Get the matrix of Q parameters:
-  Qmat = sapply(usin$prop$general, FUN = function(X){X$Q})
-
-  eqm_biomass = matrix(eqm_biomass, nrow = nrow(Qmat), ncol = ncol(Qmat))
-
-  eqm_biomass = eqm_biomass*sweep(Qmat, 1, Qmat[, 1], "/")
-
-  eqm_biomass = rbind(eqm_biomass)
-
-  rownames(eqm_biomass) = rownames(usin$imat)
-
-  # Flatten the matrix and set names
-  combined_vector <- as.vector(eqm_biomass)
-  names(combined_vector) <- outer(rownames(eqm_biomass), colnames(eqm_biomass), paste, sep = "_")
-  eqm_biomass = combined_vector; rm(combined_vector)
-
   # Get the matrix of p parameters:
   pmat = sapply(usin$prop$general, FUN = function(X){X$p})
 
@@ -115,9 +96,14 @@ getPARAMS <- function(usin,
   biomass_exrete = biomass_exrete - (1-pmat)*sapply(Map(function(x,y) x*y, comana_output$fmat, usin$prop$assimilation), rowSums) # Remove the production efficiency mineralization to avoid double counting.
 
   # Confirm net change:
-  if(sum(detplant$FecalRecycling ) > 1) stop("FecalRecycling must sum to 1")
-
-  if(sum(detplant$NecromassRecycling ) > 1) stop("NecromassRecycling must sum to 1")
+  if (abs(sum(detplant$FecalRecycling) - 1) > 1e-8) {
+    stop("FecalRecycling must sum to 1 across nodes (currently ",
+         signif(sum(detplant$FecalRecycling), 4), ").")
+  }
+  if (abs(sum(detplant$NecromassRecycling) - 1) > 1e-8) {
+    stop("NecromassRecycling must sum to 1 across nodes (currently ",
+         signif(sum(detplant$NecromassRecycling), 4), ").")
+  }
 
   # Gains from consumption:
   net = pmat*sapply(Map(function(x,y) x*y, comana_output$fmat, usin$prop$assimilation), rowSums) -

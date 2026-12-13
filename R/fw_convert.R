@@ -111,7 +111,7 @@ fw_convert <- function(usin){
 
     newflux = comana(usin, biomass_weight_preference = TRUE)$fmat$Carbon
 
-    nprop[,"a"] = sum(usin$prop$assimilation$Carbon*newflux)/rowSums(newflux)
+    nprop[,"a"] = rowSums(usin$prop$assimilation$Carbon*newflux)/rowSums(newflux)
 
     nprop[,"a"] = ifelse(is.finite(nprop[,"a"]), nprop[,"a"], 1)
 

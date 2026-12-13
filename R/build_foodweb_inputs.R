@@ -8,7 +8,7 @@
 build_foodweb_inputs <- function(nodenames, elements){
 
   # Build the input feedinglist:
-  feedinglist = expand.grid(Predator = nodenames, Prey = nodenames)
+  feedinglist = expand.grid(Predator = nodenames, Prey = nodenames, stringsAsFactors = FALSE)
 
   feedinglist[,"Preference"] = 0
 

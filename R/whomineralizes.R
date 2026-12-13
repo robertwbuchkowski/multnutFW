@@ -70,7 +70,7 @@ whomineralizes <- function(usin,
 
     output_indirect_static[[rmnode]] = cbind(
       data.frame(basal_C_consump = sum(res1$fmat$Carbon[,TLcheddar(usin$imat) == 1]) - # Flux with the node
-                   - sum(res1$fmat$Carbon[rmnode,TLcheddar(usin$imat) == 1]) - # Direct effect of the node
+                   sum(res1$fmat$Carbon[rmnode,TLcheddar(usin$imat) == 1]) - # Direct effect of the node
                    sum(res2$fmat$Carbon[,TLcheddar(usinmod$imat) == 1]) # Flux without the node
       ),
       indirect_static_min

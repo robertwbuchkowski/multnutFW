@@ -220,7 +220,7 @@ prepare_tracer_inputs <- function(main_parms = NULL, tracer_init = NULL, tracer_
   # Validate main_out
   if (!"time" %in% colnames(main_out)) stop("main_out must include a 'time' column.")
 
-  if(all(colnames(main_out)[-1] != names(main_parms$eqmStandard))) stop("main_out must only include the state variables, not the extra values")
+  if(any(colnames(main_out)[-1] != names(main_parms$eqmStandard))) stop("main_out must only include the state variables, not the extra values")
 
   main_parms$main_out = main_out
 
@@ -256,7 +256,7 @@ prepare_tracer_inputs <- function(main_parms = NULL, tracer_init = NULL, tracer_
   colnames(tracer_output) = tocn
 
   # Check to make sure the time columns line up:
-  if(all(main_out_full[,1] != tracer_output[,1])) stop("Main output and tracer columns are not lining up. Please check the function.")
+  if(any(main_out_full[,1] != tracer_output[,1])) stop("Main output and tracer columns are not lining up. Please check the function.")
 
   # Rescale the variables into their original units:
   main_out_full[,2:(length(main_parms$eqmStandard) + 1)] = main_out_full[,2:(length(main_parms$eqmStandard) + 1)]*matrix(main_parms$eqmStandard, ncol = length(main_parms$eqmStandard), nrow = nrow(main_out_full), byrow = T)
