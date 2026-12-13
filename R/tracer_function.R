@@ -57,7 +57,7 @@ tracer_function <- function(t, y, pars) {
 
   # Partition yunstd (same slicing used in your original code):
   biomass_C   <- yunstd[1:n_nodes]                                            # Carbon biomass per node
-  Det_stocks  <- yunstd[(n_nodes + 1):(n_nodes + det_len)]                    # detritus element stocks
+  Det_stocks  <- yunstd[n_nodes + seq_len(det_len)]                    # detritus element stocks
 
   # ---- Build Qmat and ymat exactly as the original function does ----
   Qmat <- pars$Qmat
@@ -68,7 +68,9 @@ tracer_function <- function(t, y, pars) {
 
   # Replace detritus rows in Qmat with dynamic composition: c(Carbon column, Det_Qmat ...)
   # Note: Carbon column in Qmat remains as-provided.
-  Qmat[det_idx, ] <- c(Qmat[det_idx, 1], Det_Qmat)
+  if (det_len > 0) {
+    Qmat[det_idx, ] <- c(Qmat[det_idx, 1], Det_Qmat)
+  }
 
   # Elemental pools by node:
   ymat <- biomass_C * Qmat                       # n_nodes x n_elements
@@ -246,7 +248,7 @@ prepare_tracer_inputs <- function(main_parms = NULL, tracer_init = NULL, tracer_
 
   # Run the ode:
   tracer_output = deSolve::ode(y = tracer_stocks, times = c(main_out[,1]),
-               func = tracer_function, parms = main_parms)
+                               func = tracer_function, parms = main_parms)
 
   # Mark the tracer pools to combine cleanly:
   tocn = colnames(tracer_output)

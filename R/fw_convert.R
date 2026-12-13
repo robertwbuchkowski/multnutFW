@@ -6,8 +6,8 @@
 
 fw_old_format <- function(usin){
 
-  class(usin$prop) == "data.frame" &
-    length(names(usin$prop) != 2)
+  is.data.frame(usin$prop) &
+    length(names(usin$prop)) != 2
 
 }
 
@@ -21,8 +21,7 @@ fw_old_format <- function(usin){
 fw_convert <- function(usin){
 
   # Determine the format of the input community.
-  inputold <- is.data.frame(usin$prop) &
-    length(names(usin$prop)) != 2
+  inputold <- fw_old_format(usin)
 
   if(inputold){
 

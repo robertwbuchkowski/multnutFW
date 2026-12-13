@@ -14,9 +14,9 @@ correct_assimilation(
 \arguments{
 \item{usin}{The input community.}
 
-\item{output_limitation}{Should the nutrient limitation included in the output as a second object?}
+\item{output_limitation}{Should the nutrient limitation be included in the output as a second object?}
 
-\item{cannibalism_reduction}{Should the code be able to reduce cannibalism and print out the reduction factor as a third object if no solution is found?}
+\item{cannibalism_reduction}{Should the code be able to reduce cannibalism if no solution is found? If TRUE, the output is a list of the community, the nutrient limitation, the reduction factor applied to cannibalism (\code{redrate}), and the resulting change in each cannibal's diet share (\code{cannibalism_ratio}).}
 
 \item{biomass_weight_preference}{Should the preference matrix be weighted by biomass inside this function? Default, False, assumes that you have already done this with the function biomass_weight_preferences or don't want to weight by biomass.}
 }
@@ -24,5 +24,14 @@ correct_assimilation(
 The modified community with a lower carbon assimilation efficiency when necessary.
 }
 \description{
-A function to reduce growth by reducing assimilation.
+Nodes limited by an element other than carbon get rid of their excess carbon
+by assimilating less of it, so the excess goes to faeces instead of being
+respired. The carbon assimilation efficiencies of the limited nodes are
+scaled down. The limiting element for each node can be returned as well.
+}
+\examples{
+correct_assimilation(intro_comm)
+}
+\seealso{
+\code{\link{correct_respiration}} which removes the same excess carbon by respiring it instead.
 }

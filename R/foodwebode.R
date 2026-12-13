@@ -18,7 +18,9 @@ foodwebode <- function(t,y,pars){
 
   biomass = yunstd[1:nrow(pars$pmat)]
 
-  Det_stocks = yunstd[(nrow(pars$pmat)+1):(nrow(pars$pmat)+sum(pars$detplant$isDetritus)*(ncol(pars$pmat)-1))]
+  n_nodes <- nrow(pars$pmat)
+  n_det_stocks <- sum(det_idx) * (ncol(pars$pmat) - 1)
+  Det_stocks = yunstd[n_nodes + seq_len(n_det_stocks)]
 
   Det_Qmat = Det_stocks/biomass[det_idx]
 
@@ -27,7 +29,9 @@ foodwebode <- function(t,y,pars){
 
   Qmat = pars$Qmat
 
-  Qmat[det_idx,] = c(Qmat[det_idx, 1],Det_Qmat)
+  if (n_det_stocks > 0) {
+    Qmat[det_idx,] = c(Qmat[det_idx, 1],Det_Qmat)
+  }
 
   ymat = biomass*Qmat
 

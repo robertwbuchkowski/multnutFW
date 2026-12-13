@@ -180,8 +180,17 @@ getPARAMS <- function(usin,
 
   yeqm = c(biomass,D_element_biomass)
 
-  names(yeqm) = c(usin$prop$general$Carbon$ID,
-                  paste0(rep(usin$prop$general$Carbon$ID[detplant$isDetritus == 1], ncol(Qmat)-1), "_", rep(colnames(Qmat)[-1], each = sum(detplant$isDetritus == 1))))
+  det_ids <- usin$prop$general$Carbon$ID[detplant$isDetritus == 1]
+  other_elements <- colnames(Qmat)[-1]
+
+  det_names <- if (length(other_elements) > 0 && length(det_ids) > 0) {
+    paste0(rep(det_ids, length(other_elements)), "_",
+           rep(other_elements, each = length(det_ids)))
+  } else {
+    character(0)
+  }
+
+  names(yeqm) = c(usin$prop$general$Carbon$ID, det_names)
 
   ECarbon = usin$prop$general$Carbon$E + usin$prop$general$Carbon$Ehat
 
