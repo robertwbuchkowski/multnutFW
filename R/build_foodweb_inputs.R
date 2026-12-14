@@ -17,13 +17,17 @@ build_foodweb_inputs <- function(nodenames, elements){
   }
 
 
-  properties = expand.grid(ID = nodenames, Element = "Carbon", Parameter = c("E", "Q", "d", "B", "canIMM", "isDetritus", "isPlant", "FecalRecycling", "NecromassRecycling"), Value = 0)
+  properties = expand.grid(ID = nodenames, Element = "Carbon",
+                           Parameter = c("E", "Q", "d", "B", "canIMM", "isDetritus", "isPlant",
+                                         "FecalRecycling", "NecromassRecycling"),
+                           Value = 0, stringsAsFactors = FALSE)
 
   for(el in elements[-1]){
-    toadd = expand.grid(ID = nodenames, Element = el, Parameter = c("Q", "canIMM"), Value = 0)
-    properties = rbind(properties, toadd)
-
+    toadd = expand.grid(ID = nodenames, Element = el, Parameter = c("Q", "canIMM"),
+                        Value = 0, stringsAsFactors = FALSE)
   }
+
+  properties = rbind(properties, toadd)
 
   return(list(feedinglist = feedinglist, properties = properties))
 

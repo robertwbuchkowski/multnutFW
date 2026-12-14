@@ -38,6 +38,12 @@ getPARAMS <- function(usin,
     DIETLIMITS[DIETLIMITS > 0] = 1
   }
 
+  # Every node needs positive biomass, because the simulation is standardised by it:
+  zeroB <- usin$prop$general$Carbon$ID[!(usin$prop$general$Carbon$B > 0)]
+  if (length(zeroB) > 0) {
+    stop("All nodes need positive biomass (B). Remove or fix these nodes: ",
+         paste(zeroB, collapse = ", "))
+  }
 
   # If the model has other nutrients, correct stoichiometry:
   if(!Conly){
@@ -74,6 +80,9 @@ getPARAMS <- function(usin,
   }else{
     hmat = functionalresponse
   }
+
+  # Get the matrix of Q parameters (nodes in rows, elements in columns):
+  Qmat = do.call(cbind, lapply(usin$prop$general, function(X) X$Q))
 
   # Get the matrix of p parameters:
   pmat = sapply(usin$prop$general, FUN = function(X){X$p})
